@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Profissional Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #0f3460, #1a1a2e);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Partículas animadas no fundo */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .calculator {
+            background: rgba(44, 44, 44, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+                0 -10px 30px rgba(0, 0, 0, 0.5) inset;
+            width: 360px;
+            position: relative;
+            z-index: 10;
+            animation: slideIn 0.5s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .calculator::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ff90, #ff9500, #00ff90);
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.3; }
+        }
+
+        .lcd {
+            background: linear-gradient(135deg, #0a2a0a, #0f380f);
+            color: #00ff90;
+            font-family: 'Courier New', 'Consolas', monospace;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: right;
+            box-shadow: 
+                0 5px 10px rgba(0, 0, 0, 0.3) inset,
+                0 -2px 5px rgba(255, 255, 255, 0.05) inset;
+            border: 2px solid #1a5a1a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lcd::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 30%, rgba(0, 255, 144, 0.05) 50%, transparent 70%);
+            pointer-events: none;
+            animation: lcdShine 4s infinite;
+        }
+
+        @keyframes lcdShine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .clock {
+            font-size: 13px;
+            text-align: left;
+            margin-bottom: 8px;
+            color: #8affc1;
+            text-shadow: 0 0 5px rgba(0, 255, 144, 0.5);
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .display {
+            font-size: 32px;
+            font-weight: bold;
+            overflow-x: auto;
+            white-space: nowrap;
+            min-height: 50px;
+            text-shadow: 0 0 10px rgba(0, 255, 144, 0.7);
+            scrollbar-width: thin;
+            scrollbar-color: #00ff90 #0a2a0a;
+        }
+
+        .display::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .display::-webkit-scrollbar-track {
+            background: #0a2a0a;
+            border-radius: 4px;
+        }
+
+        .display::-webkit-scrollbar-thumb {
+            background: #00ff90;
+            border-radius: 4px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #3a3a3a, #2c2c2c);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 -1px 3px rgba(255, 255, 255, 0.1) inset,
+                0 1px 3px rgba(0, 0, 0, 0.5) inset;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        button:active::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 8px rgba(0, 0, 0, 0.4),
+                0 -1px 3px rgba(255, 255, 255, 0.15) inset,
+                0 1px 3px rgba(0, 0, 0, 0.5) inset;
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.3),
+                0 -1px 3px rgba(255, 255, 255, 0.05) inset,
+                0 1px 3px rgba(0, 0, 0, 0.5) inset;
+        }
+
+        .operator {
+            background: linear-gradient(135deg, #ff9500, #cc7a00);
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 -1px 3px rgba(255, 255, 255, 0.3) inset,
+                0 1px 3px rgba(0, 0, 0, 0.3) inset;
+        }
+
+        .operator:hover {
+            background: linear-gradient(135deg, #ffaa33, #ff9500);
+        }
+
+        .equal {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+            grid-column: span 2;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 -1px 3px rgba(255, 255, 255, 0.3) inset,
+                0 1px 3px rgba(0, 0, 0, 0.3) inset;
+        }
+
+        .equal:hover {
+            background: linear-gradient(135deg, #34ce57, #28a745);
+        }
+
+        .clear {
+            background: linear-gradient(135deg, #dc3545, #b02a37);
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 -1px 3px rgba(255, 255, 255, 0.3) inset,
+                0 1px 3px rgba(0, 0, 0, 0.3) inset;
+        }
+
+        .clear:hover {
+            background: linear-gradient(135deg, #e74c3c, #dc3545);
+        }
+
+        .history-btn {
+            background: linear-gradient(135deg, #6c757d, #545b62);
+            font-size: 14px;
+        }
+
+        .history-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .history-panel.show {
+            max-height: 200px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-list {
+            color: #00ff90;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 5px;
+            border-bottom: 1px solid rgba(0, 255, 144, 0.2);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: rgba(0, 255, 144, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="calculator">
+        <div class="history-panel" id="historyPanel">
+            <div class="history-list" id="historyList"></div>
+        </div>
+        
+        <div class="lcd">
+            <div class="clock" id="clock">00:00:00</div>
+            <div class="display" id="display">0</div>
+        </div>
+        
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button onclick="toggleHistory()" class="history-btn">📜</button>
+            <button onclick="backspace()">⌫</button>
+            <button onclick="append('/')" class="operator">÷</button>
+            
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button onclick="append('*')" class="operator">×</button>
+            
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button onclick="append('-')" class="operator">−</button>
+            
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button onclick="append('+')" class="operator">+</button>
+            
+            <button onclick="append('0')">0</button>
+            <button onclick="append('.')">.</button>
+            <button onclick="append('%')" class="operator">%</button>
+            <button onclick="calculate()" class="equal">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const historyList = document.getElementById('historyList');
+        const historyPanel = document.getElementById('historyPanel');
+        let history = [];
+
+        // Criar partículas animadas
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function append(value) {
+            if (display.innerText === '0' && value !== '.') {
+                display.innerText = value;
+            } else if (display.innerText === 'Erro') {
+                display.innerText = value;
+            } else {
+                // Prevenir múltiplos pontos
+                if (value === '.' && display.innerText.includes('.')) {
+                    const parts = display.innerText.split(/[\+\-\*\/\%]/);
+                    if (parts[parts.length - 1].includes('.')) {
+                        return;
+                    }
+                }
+                display.innerText += value;
+            }
+            animateDisplay();
+        }
+
+        function clearDisplay() {
+            display.innerText = '0';
+            animateDisplay();
+        }
+
+        function backspace() {
+            if (display.innerText.length > 1 && display.innerText !== 'Erro') {
+                display.innerText = display.innerText.slice(0, -1);
+            } else {
+                display.innerText = '0';
+            }
+            animateDisplay();
+        }
+
+        function calculate() {
+            const expression = display.innerText;
+            
+            if (expression === 'Erro') return;
+            
+            try {
+                // Substituir × por * e − por - para avaliação
+                let evalExpression = expression
+                    .replace(/×/g, '*')
+                    .replace(/−/g, '-')
+                    .replace(/÷/g, '/');
+                
+                const result = Function('"use strict";return (' + evalExpression + ')')();
+                
+                if (!isFinite(result)) {
+                    throw new Error('Divisão por zero');
+                }
+                
+                const formattedResult = Number.isInteger(result) ? result : parseFloat(result.toFixed(10));
+                
+                // Adicionar ao histórico
+                addToHistory(expression + ' = ' + formattedResult);
+                
+                display.innerText = formattedResult;
+            } catch {
+                display.innerText = 'Erro';
+            }
+            
+            animateDisplay();
+        }
+
+        function addToHistory(entry) {
+            history.unshift(entry);
+            if (history.length > 10) history.pop();
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            historyList.innerHTML = history.map(item => 
+                `<div class="history-item" onclick="useHistoryItem('${item}')">${item}</div>`
+            ).join('');
+        }
+
+        function useHistoryItem(item) {
+            const expression = item.split(' = ')[0];
+            display.innerText = expression;
+            toggleHistory();
+        }
+
+        function toggleHistory() {
+            historyPanel.classList.toggle('show');
+        }
+
+        function animateDisplay() {
+            display.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                display.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const date = now.toLocaleDateString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            document.getElementById('clock').innerHTML = `${date} ${time}`;
+        }
+
+        // Suporte a teclado
+        document.addEventListener('keydown', (e) => {
+            const key = e.key;
+            
+            if (key >= '0' && key <= '9') append(key);
+            else if (key === '.') append('.');
+            else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                const operatorMap = { '*': '×', '/': '÷', '-': '−', '+': '+' };
+                append(operatorMap[key] || key);
+            }
+            else if (key === '%') append('%');
+            else if (key === 'Enter' || key === '=') calculate();
+            else if (key === 'Escape') clearDisplay();
+            else if (key === 'Backspace') backspace();
+            else if (key === 'h' || key === 'H') toggleHistory();
+        });
+
+        // Inicialização
+        createParticles();
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // Adicionar transição suave ao display
+        display.style.transition = 'transform 0.1s ease-out';
+    </script>
+</body>
+</html>
